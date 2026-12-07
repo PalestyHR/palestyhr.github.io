@@ -154,10 +154,35 @@
       "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
     );
     for (const surface of document.querySelectorAll(
-      ".section-module > .card, .news-feed",
+      ".section-module > .card, .publication-feed > .card, .news-feed",
     )) {
       attachPointerTilt(surface, motionQuery, TILT_OPTIONS);
     }
+  }
+
+  function initializePublicationFeed() {
+    const feed = document.querySelector(".publication-feed");
+    if (!feed) return;
+
+    const visiblePaperCount = 3;
+    const papers = [...feed.querySelectorAll(".paper-row")];
+    if (papers.length <= visiblePaperCount) return;
+
+    const visiblePapers = papers.slice(0, visiblePaperCount);
+    const lastVisiblePaper = visiblePapers.at(-1);
+    feed.classList.add("is-scrollable");
+    feed.tabIndex = 0;
+    feed.setAttribute("role", "region");
+    feed.setAttribute("aria-labelledby", "publications-heading");
+
+    function updateFeedHeight() {
+      const bottom = lastVisiblePaper.offsetTop + lastVisiblePaper.offsetHeight;
+      feed.style.maxHeight = `${bottom}px`;
+    }
+
+    updateFeedHeight();
+    const observer = new ResizeObserver(updateFeedHeight);
+    for (const paper of visiblePapers) observer.observe(paper);
   }
 
   function measureNewsScrollbar(feed, rail, minimumThumbPixels) {
@@ -282,5 +307,6 @@
   initializeSectionEntrance();
   initializePageTitle();
   initializePointerTilt();
+  initializePublicationFeed();
   initializeNewsScrollbar();
 })();

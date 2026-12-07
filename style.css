@@ -1,5 +1,35 @@
 /* Theme and shared elements */
 
+@font-face {
+  font-family: "Homepage Serif";
+  src: url("assets/fonts/urw-palladio/URWPalladioL-Roman-1.05.ttf")
+    format("truetype");
+  font-style: normal;
+  font-weight: 100 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Homepage Serif";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-style: normal;
+  font-weight: 501 900;
+}
+
+@font-face {
+  font-family: "Homepage Serif";
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  font-style: italic;
+  font-weight: 100 500;
+}
+
+@font-face {
+  font-family: "Homepage Serif";
+  src: local("Georgia Bold Italic"), local("Georgia-BoldItalic");
+  font-style: italic;
+  font-weight: 501 900;
+}
+
 :root {
   --bg: #edf3f8;
   --text: #303a46;
@@ -8,8 +38,9 @@
   --line: #dce6ef;
   --theme-blue: #a9cce3;
   --theme-pink: #e8c3d4;
-  --font-serif: Georgia, "Times New Roman", "Noto Serif SC", serif;
-  --font-serif-latin: Georgia, "Times New Roman", serif;
+  --font-serif:
+    "Homepage Serif", Georgia, "Times New Roman", "Noto Serif SC", serif;
+  --font-serif-latin: "Homepage Serif", Georgia, "Times New Roman", serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -277,7 +308,7 @@ h3 {
   perspective: 1400px;
 }
 
-.section-module > .card {
+:is(.section-module, .publication-feed) > .card {
   margin-bottom: 0;
   position: relative;
   transform-origin: center;
@@ -290,7 +321,7 @@ h3 {
     border-color 0.3s ease;
 }
 
-.section-module > .card:focus-within {
+:is(.section-module, .publication-feed) > .card:focus-within {
   border-color: #b6c9db;
   box-shadow: 0 8px 24px rgba(74, 102, 131, 0.09);
 }
@@ -381,7 +412,7 @@ h3 {
     box-shadow: 0 7px 23px #819db414;
   }
 
-  .section-module > .card:hover {
+  :is(.section-module, .publication-feed) > .card:hover {
     translate: 1px -2px;
     scale: 1.001;
     border-color: #b6c9db;
@@ -404,14 +435,14 @@ h3 {
     transition: none;
   }
 
-  .section-module > .card {
+  :is(.section-module, .publication-feed) > .card {
     transition: none;
     translate: none;
     scale: none;
     rotate: none;
   }
 
-  .section-module > .card:hover {
+  :is(.section-module, .publication-feed) > .card:hover {
     transition: none;
     translate: none;
     scale: none;
@@ -624,7 +655,7 @@ nav a {
 
 .bio-copy h1 span {
   color: #728092;
-  font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+  font-family: var(--font-serif);
 }
 
 .affiliation {
@@ -1642,21 +1673,26 @@ nav a {
 
 .paper-row .paper-figure {
   margin: 0;
-  grid-column: 1;
-  grid-row: 1;
-  align-self: start;
-  margin-top: 3px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.paper-row .paper-figure img {
+  width: auto;
+  max-width: 100%;
+  max-height: 145px;
+}
+
+.paper-media,
+.paper-content {
+  min-width: 0;
 }
 
 .paper-body {
-  min-width: 0;
-  grid-column: 2;
-  grid-row: 1;
+  margin-bottom: 12px;
 }
 
 .paper-abstract {
-  grid-column: 2;
-  grid-row: 2;
   position: relative;
   background: transparent;
   border: 0;
@@ -1701,32 +1737,82 @@ nav a {
   line-height: 27.75px;
 }
 
+.publication-feed {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.publication-feed.is-scrollable {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #9cacc1 rgba(189, 211, 230, 0.2);
+  scrollbar-gutter: stable;
+}
+
+.publication-feed:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 4px;
+}
+
 .paper-row {
   display: grid;
-  gap: 22px 25px;
+  gap: 17px 25px;
   padding: 28px 30px;
+  margin: 0;
+  min-width: 0;
   align-items: start;
-  column-gap: 25px;
-  row-gap: 17px;
   grid-template-columns: 300px minmax(0, 1fr);
 }
 
 .paper-row .resource-links {
-  grid-column: 1;
-  grid-row: 2;
-  margin: 0;
-  align-self: stretch;
+  margin: 16px 0 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0;
-  padding: 16px 0;
+  gap: 8px;
   line-height: 27.75px;
   width: 100%;
   max-width: none;
   align-items: stretch;
   text-align: left;
   font-size: 13px;
+}
+
+@media (min-width: 721px) {
+  .paper-media,
+  .paper-content {
+    display: contents;
+  }
+
+  .paper-row {
+    grid-template-areas:
+      "figure heading"
+      "links  abstract";
+  }
+
+  .paper-row .paper-figure {
+    grid-area: figure;
+    margin-top: 3px;
+  }
+
+  .paper-body {
+    grid-area: heading;
+    margin: 0;
+  }
+
+  .paper-abstract {
+    grid-area: abstract;
+  }
+
+  .paper-row .resource-links {
+    grid-area: links;
+    align-self: stretch;
+    justify-content: space-between;
+    padding: 16px 0;
+    margin: 0;
+    gap: 0;
+  }
 }
 
 .paper-resource svg {
@@ -1762,7 +1848,7 @@ nav a {
 }
 
 .paper-resource a {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   line-height: 27.75px;
   font-weight: 700;
   font-style: italic;
@@ -1788,16 +1874,10 @@ nav a {
   .paper-abstract .description {
     font-size: 14px;
     line-height: 1.85;
-  }
-
-  .paper-body {
-    grid-column: 1;
-    grid-row: 3;
+    text-align: left;
   }
 
   .paper-abstract {
-    grid-column: 1;
-    grid-row: 4;
     padding: 15px 16px;
   }
 
@@ -1817,30 +1897,13 @@ nav a {
   }
 
   .paper-row {
-    padding: 24px;
-    gap: 20px;
-    row-gap: 18px;
+    padding: 18px;
+    gap: 16px;
     grid-template-columns: 1fr;
-    column-gap: 25px;
-  }
-
-  .paper-row .paper-figure {
-    width: 100%;
-    justify-self: start;
-    grid-column: 1;
-    grid-row: 1;
-    margin: 0;
-    max-width: 340px;
   }
 
   .paper-row .resource-links {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    padding: 0;
     line-height: 1.85;
-    max-width: 340px;
-    gap: 8px;
   }
 
   .paper-resource a {

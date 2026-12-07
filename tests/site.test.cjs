@@ -11,6 +11,7 @@ const CONTENT_TYPES = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".pdf": "application/pdf",
@@ -285,6 +286,63 @@ test("News supports wheel, keyboard, track clicks, thumb dragging and resize", a
   }
 });
 
+test("Publications shows up to three full cards before scrolling", async () => {
+  const { context, page } = await openPage({ reducedMotion: "reduce" });
+  const feed = page.locator(".publication-feed");
+  try {
+    assert.equal(await feed.getAttribute("tabindex"), null);
+    assert.equal(
+      await feed.evaluate(
+        (element) => element.scrollHeight - element.clientHeight,
+      ),
+      0,
+    );
+
+    await page.route(`${origin}/index.html`, async (route) => {
+      const response = await route.fetch();
+      const html = await response.text();
+      await route.fulfill({
+        response,
+        body: html.replace(
+          /<\/body\s*>/i,
+          `<script>
+              const feed = document.querySelector(".publication-feed");
+              const papers = [...feed.children];
+              feed.append(...papers.map((paper) => paper.cloneNode(true)));
+            </script>
+          </body>`,
+        ),
+      });
+    });
+    await page.reload();
+
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForFunction(() => {
+        const feed = document.querySelector(".publication-feed");
+        const thirdPaper = feed.children[2];
+        return (
+          feed.children.length === 4 &&
+          feed.scrollHeight > feed.clientHeight &&
+          Math.abs(
+            thirdPaper.offsetTop + thirdPaper.offsetHeight - feed.clientHeight,
+          ) <= 1
+        );
+      });
+      await feed.press("End");
+      await page.waitForFunction(
+        () => document.querySelector(".publication-feed").scrollTop > 0,
+      );
+      await feed.press("Home");
+      await page.waitForFunction(
+        () => document.querySelector(".publication-feed").scrollTop === 0,
+      );
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test("News highlighting, image zoom and touch behavior remain intact", async () => {
   const { context, page } = await openPage();
   try {
@@ -294,18 +352,26 @@ test("News highlighting, image zoom and touch behavior remain intact", async () 
         getComputedStyle(document.querySelector(".news-list li"))
           .backgroundColor === "rgba(126, 169, 203, 0.14)",
     );
-    await page.locator(".paper-figure").hover();
-    await page.waitForFunction(
-      () =>
-        getComputedStyle(document.querySelector(".paper-figure img"))
-          .transform === "matrix(1.1, 0, 0, 1.1, 0, 0)",
-    );
+    const paperFigures = await page.locator(".paper-figure").all();
+    assert.equal(paperFigures.length, 2);
+    for (const figure of paperFigures) {
+      await figure.hover();
+      const image = await figure.locator("img").elementHandle();
+      await page.waitForFunction(
+        (element) =>
+          getComputedStyle(element).transform ===
+          "matrix(1.1, 0, 0, 1.1, 0, 0)",
+        image,
+      );
+    }
     await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(
+    assert.deepEqual(
       await page
         .locator(".paper-figure img")
-        .evaluate((element) => getComputedStyle(element).transform),
-      "none",
+        .evaluateAll((images) =>
+          images.map((image) => getComputedStyle(image).transform),
+        ),
+      ["none", "none"],
     );
   } finally {
     await context.close();
