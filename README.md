@@ -18,16 +18,20 @@ Stop the server with `Ctrl+C`.
 
 ## Edit content and behavior
 
-| File           | Responsibility                                                           |
-| -------------- | ------------------------------------------------------------------------ |
-| `index.html`   | Biography, News, education, experience and publications                  |
-| `journey.html` | Background story and research beginnings                                 |
-| `style.css`    | Theme, component styles, breakpoints and motion preferences              |
-| `site.js`      | Greeting, page titles, section entrance, pointer tilt and News scrolling |
-| `analytics.js` | Production-only analytics, opt-out and public visitor count              |
-| `assets/`      | Portrait, logos, figures, CVs and corner decorations                     |
+| File                    | Responsibility                                                       |
+| ----------------------- | -------------------------------------------------------------------- |
+| `index.html`            | Biography, News, education, experience and publications              |
+| `journey.html`          | Background story and research beginnings                             |
+| `style.css`             | Shared typography, page layout, navigation, cards, motion and footer |
+| `styles/profile.css`    | Biography, contact links and Journey                                 |
+| `styles/experience.css` | Education, research and work experience, academic service            |
+| `styles/feeds.css`      | News and publication lists, paper figures and resource links         |
+| `site.js`               | Greetings, page titles, section entrance and pointer tilt            |
+| `feeds.js`              | News scrollbar and the three-card publication viewport               |
+| `analytics.js`          | Production-only analytics, opt-out and public visitor count          |
+| `assets/`               | Portrait, logos, figures, CVs and corner decorations                 |
 
-The stylesheet is grouped by component. Keep a component's responsive and
+Keep a component's responsive and
 interaction rules beside its main rules instead of appending overrides at the
 end. Shared theme colors live in `:root`.
 
@@ -36,6 +40,11 @@ in `.news-date` and use links or emphasis for the important information. The
 scroll thumb updates when the list or viewport changes. A short list keeps a
 visible disabled rail; a long list supports wheel scrolling, dragging, track
 clicks and keyboard navigation.
+
+Each publication is one `article.paper-row` in `.publication-feed`. With four
+or more entries, the first three cards determine the scrollable region's height.
+Profile and publication links reuse the inline SVG definitions at the end of
+`index.html`, including when viewing the file directly.
 
 Adjust tilt amplitude and shadow response in `TILT_OPTIONS` in `site.js`.
 The current maximum angle is 0.75 degrees. CSS owns transition timing and

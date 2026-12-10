@@ -9,7 +9,7 @@
     counterTimeoutMilliseconds: 10_000,
   };
 
-  function readAnalyticsPreference() {
+  function applyAnalyticsPreference() {
     const toggleRequested = location.hash === "#toggle-goatcounter";
     const disableRequested = location.hash === "#analytics-off";
     const changed = toggleRequested || disableRequested;
@@ -52,11 +52,9 @@
   }
 
   function configureTracker() {
-    let path = location.pathname;
-    if (path === "/index.html") path = "/";
-
-    let title = "My Journey - Youbin He @PolyU";
-    if (path === "/") title = "Youbin He @PolyU";
+    const path = location.pathname === "/index.html" ? "/" : location.pathname;
+    const title =
+      path === "/" ? "Youbin He @PolyU" : "My Journey - Youbin He @PolyU";
 
     window.goatcounter = {
       path,
@@ -110,7 +108,7 @@
   // Restrict counting to the production host; local previews must not create visits.
   if (location.hostname !== ANALYTICS.hostname) return;
 
-  const preference = readAnalyticsPreference();
+  const preference = applyAnalyticsPreference();
   if (preference.changed) showAnalyticsPreference(preference.disabled);
   configureTracker();
   if (!preference.disabled) loadTracker();

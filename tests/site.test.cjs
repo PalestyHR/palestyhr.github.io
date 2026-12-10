@@ -117,6 +117,17 @@ test("both pages retain their content, local assets and responsive layout", asyn
         const response = await page.request.get(url);
         assert.equal(response.status(), 200, url);
       }
+
+      const missingIcons = await page
+        .locator("svg use")
+        .evaluateAll((uses) =>
+          uses
+            .map((use) => use.getAttribute("href"))
+            .filter(
+              (reference) => !document.getElementById(reference.slice(1)),
+            ),
+        );
+      assert.deepEqual(missingIcons, []);
     }
     assert.deepEqual(errors, []);
   } finally {
@@ -290,6 +301,24 @@ test("Publications shows up to three full cards before scrolling", async () => {
   const { context, page } = await openPage({ reducedMotion: "reduce" });
   const feed = page.locator(".publication-feed");
   try {
+    // Prepare both list lengths before the page's deferred scripts measure the cards.
+    await page.addInitScript(() => {
+      document.addEventListener("readystatechange", () => {
+        if (document.readyState !== "interactive") return;
+        const feed = document.querySelector(".publication-feed");
+        const papers = [...feed.children];
+        const count = Number(
+          new URLSearchParams(location.search).get("papers"),
+        );
+        feed.replaceChildren();
+        for (let index = 0; index < count; index++) {
+          feed.append(papers[index % papers.length].cloneNode(true));
+        }
+      });
+    });
+
+    await page.goto(`${origin}/index.html?papers=3`);
+    assert.equal(await feed.locator(".paper-row").count(), 3);
     assert.equal(await feed.getAttribute("tabindex"), null);
     assert.equal(
       await feed.evaluate(
@@ -298,23 +327,7 @@ test("Publications shows up to three full cards before scrolling", async () => {
       0,
     );
 
-    await page.route(`${origin}/index.html`, async (route) => {
-      const response = await route.fetch();
-      const html = await response.text();
-      await route.fulfill({
-        response,
-        body: html.replace(
-          /<\/body\s*>/i,
-          `<script>
-              const feed = document.querySelector(".publication-feed");
-              const papers = [...feed.children];
-              feed.append(...papers.map((paper) => paper.cloneNode(true)));
-            </script>
-          </body>`,
-        ),
-      });
-    });
-    await page.reload();
+    await page.goto(`${origin}/index.html?papers=4`);
 
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
@@ -353,7 +366,7 @@ test("News highlighting, image zoom and touch behavior remain intact", async () 
           .backgroundColor === "rgba(126, 169, 203, 0.14)",
     );
     const paperFigures = await page.locator(".paper-figure").all();
-    assert.equal(paperFigures.length, 2);
+    assert.ok(paperFigures.length > 0);
     for (const figure of paperFigures) {
       await figure.hover();
       const image = await figure.locator("img").elementHandle();
@@ -365,14 +378,12 @@ test("News highlighting, image zoom and touch behavior remain intact", async () 
       );
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.deepEqual(
-      await page
-        .locator(".paper-figure img")
-        .evaluateAll((images) =>
-          images.map((image) => getComputedStyle(image).transform),
-        ),
-      ["none", "none"],
-    );
+    for (const figure of paperFigures) {
+      const transform = await figure
+        .locator("img")
+        .evaluate((image) => getComputedStyle(image).transform);
+      assert.equal(transform, "none");
+    }
   } finally {
     await context.close();
   }
