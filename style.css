@@ -145,8 +145,13 @@ p {
 }
 
 .container {
+  --section-gap: 27px;
   max-width: var(--page-width);
   margin: 27px auto 0;
+}
+
+.homepage {
+  --section-gap: 40px;
 }
 
 .background-grid .module-heading {
@@ -181,10 +186,10 @@ p {
 
 .background-grid {
   display: grid;
-  margin-bottom: 27px;
+  margin-bottom: var(--section-gap);
   align-items: stretch;
   grid-template-columns: 1fr;
-  gap: 27px;
+  gap: var(--section-gap);
 }
 
 .background-grid .card {
@@ -220,7 +225,7 @@ p {
 
 .section-module {
   min-width: 0;
-  margin-bottom: 27px;
+  margin-bottom: var(--section-gap);
   perspective: 1400px;
 }
 
@@ -275,17 +280,13 @@ p {
     margin-bottom: 11px;
   }
 
-  .section-module {
-    margin-bottom: 22px;
-  }
-
   .container {
+    --section-gap: 22px;
     margin: 20px 14px 0;
   }
 
-  .background-grid {
-    margin-bottom: 22px;
-    gap: 22px;
+  .homepage {
+    --section-gap: 30px;
   }
 
   .background-grid .card {
